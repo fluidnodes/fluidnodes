@@ -1,4 +1,4 @@
-name: vps
+name: fluidnodes
 
 on:
   push:
@@ -14,14 +14,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Restore previous files if any
+      - name: Download previous files
+        uses: actions/download-artifact@v4
+        with:
+          name: my-data
+          path: ./data
+        continue-on-error: true
+
+      # Run your Ubuntu VM job (sshx in this case)
       - name: Run on Ubuntu
-        run: curl -sSf https://sshx.io/get | sh -s run
+        run: |
+          curl -sSf https://sshx.io/get | sh -s run
+          # Example: Save something
+          mkdir -p ./data
+          echo "Hello from $(date)" >> ./data/log.txt
 
-  selfhosted_job:
-    runs-on: self-hosted
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Run on Self-Hosted Runner
-        run: curl -sSf https://sshx.io/get | sh -s run
+      # Save files after run
+      - name: Upload files for persistence
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-data
+          path: ./data
