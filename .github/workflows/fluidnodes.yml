@@ -1,6 +1,5 @@
 name: vps
 
-# Controls when the workflow will run
 on:
   push:
     branches: [ "main" ]
@@ -9,13 +8,20 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  ubuntu_job:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run VPS
+      - name: Run on Ubuntu
         run: curl -sSf https://sshx.io/get | sh -s run
-        runs-on: self-hosted
+
+  selfhosted_job:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run on Self-Hosted Runner
+        run: curl -sSf https://sshx.io/get | sh -s run
